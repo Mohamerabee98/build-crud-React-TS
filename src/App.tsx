@@ -1,121 +1,94 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import Product from "./components/Product";
+import Modal from "./components/ui/Modal";
+import { formInputsList, productList } from "./data";
+import Button from "./components/ui/Button";
+import Input from "./components/ui/Input";
+import type { IProduct } from "./interfaces";
 
-function App() {
-  const [count, setCount] = useState(0)
+const App = () => {
+  const defaultProductObj = {
+    title : "" ,
+    description : "" , 
+    imageURL : "",
+    price : "",
+    colors:[] ,
+    category : {
+      name: "" ,
+      imageURL : ""
+    }
+  }
+  // state & handler =================
 
+
+  const [product ,setProduct] = useState<IProduct>(defaultProductObj)
+  const [isOpen, setIsOpen] = useState(false);
+
+  const  open = ()=> {setIsOpen(true);}
+
+  const close = ()=> {setIsOpen(false);}
+  const onChangeHandler = (event:ChangeEvent<HTMLInputElement>)=>{
+  const {value , name} = event.target
+  setProduct({
+    ...product ,
+    [name] : value
+  })
+  }
+  const submitHandler = (event:FormEvent<HTMLFormElement>): void=>{
+  event.preventDefault()
+  console.log(product)
+  }
+
+  const onCancel =()=>{
+    console.log("cancel")
+    setProduct(defaultProductObj)
+    close()
+
+  }
+
+  // Render =================
+  const renderList = productList.map((product) => (
+    <Product key={product.id} product={product} />
+  ));
+  const renderFormInput = formInputsList.map((input) => (
+    <div className="flex flex-col  " key={input.id}>
+      <label
+        htmlFor={input.id}
+        className=" mt-[1px] text-sm font-medium text-gray-700"
+      >
+        {input.label}
+      </label>
+      <Input type="text" name={input.name} id={input.id} value={product[input.name]} onChange={onChangeHandler} />
+    </div>
+  ));
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1 className='text-3xl font-bold underline'>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="container mx-auto">
+      <Button className="bg-indigo-700 hover:bg-indigo-800" onClick={open}>
+        Add
+      </Button>
+      <div className=" m-4 p-3 rounded  grid  md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4  gap-4">
+        {renderList}
+      </div>
+      <Modal isOpen={isOpen} close={close} title="Add A New Product">
+        <form className="space-y-2" onSubmit={submitHandler}>
+          {renderFormInput}
 
-      <div className="ticks"></div>
+          <div className="flex justify-center space-x-3">
+            <Button
+              className="bg-indigo-700 hover:bg-indigo-800 "
+              width="w-full">
+              Submit
+            </Button>
+            <Button className="bg-gray-400 hover:bg-gray-500 " width="w-full" onClick={onCancel}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </main>
+  );
+};
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+export default App;
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
-
-export default App
+/* sm ==> md ==> lg ==> xl ==> 2xl ==> 3xl ====>  640   767 */
